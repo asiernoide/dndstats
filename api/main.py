@@ -23,11 +23,9 @@ def roll_stats() -> list[int]:
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request):
     return templates.TemplateResponse(
-        "index.html",
-        {
-            "request": request,
-            "resultados": roll_stats(),
-        },
+        request=request,
+        name="index.html",
+        context={"resultados": roll_stats()},
     )
 
 
