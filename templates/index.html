@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tirada de atributos | D&D</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-GLhlTQ8RABdZLl6O3oVMWSktQOp6b7In1z1+zLrj3bZ6Bv9M0G3e4J0zW9p0I4R"
+      crossorigin="anonymous"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Merriweather:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg-1: #0f1118;
+        --bg-2: #1a1524;
+        --panel: rgba(20, 16, 28, 0.86);
+        --panel-border: rgba(212, 175, 55, 0.35);
+        --gold: #d4af37;
+        --gold-soft: #f2d98b;
+        --text: #f5efe1;
+        --muted: #c9bfab;
+        --shadow: 0 22px 70px rgba(0, 0, 0, 0.55);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        color: var(--text);
+        font-family: "Merriweather", serif;
+        background:
+          radial-gradient(circle at top, rgba(212, 175, 55, 0.12), transparent 24%),
+          radial-gradient(circle at bottom right, rgba(121, 72, 179, 0.16), transparent 30%),
+          linear-gradient(160deg, var(--bg-1), var(--bg-2));
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.10;
+        background-image:
+          radial-gradient(rgba(255,255,255,0.6) 0.7px, transparent 0.7px);
+        background-size: 18px 18px;
+        mix-blend-mode: screen;
+      }
+
+      .page-wrap {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        padding: 32px 16px;
+      }
+
+      .spell-panel {
+        max-width: 860px;
+        margin: 0 auto;
+        background: var(--panel);
+        border: 1px solid var(--panel-border);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(10px);
+        padding: 32px 24px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .spell-panel::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 24px;
+        pointer-events: none;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+      }
+
+      .title {
+        font-family: "Cinzel", serif;
+        font-size: clamp(2rem, 5vw, 3.6rem);
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-align: center;
+        margin: 0 0 8px;
+        color: var(--gold-soft);
+        text-shadow: 0 0 18px rgba(242, 217, 139, 0.12);
+      }
+
+      .subtitle {
+        text-align: center;
+        color: var(--muted);
+        margin-bottom: 28px;
+        font-size: 0.98rem;
+      }
+
+      .action-row {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 28px;
+      }
+
+      .btn-roll {
+        font-family: "Cinzel", serif;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        border: 1px solid rgba(212, 175, 55, 0.55);
+        color: #1b1407;
+        background: linear-gradient(180deg, #f4d77a, #c9961a);
+        border-radius: 999px;
+        padding: 14px 24px;
+        box-shadow: 0 10px 30px rgba(212, 175, 55, 0.18);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      }
+
+      .btn-roll:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.03);
+        box-shadow: 0 14px 34px rgba(212, 175, 55, 0.25);
+      }
+
+      .btn-roll:disabled {
+        opacity: 0.75;
+        cursor: wait;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .stat-card {
+        position: relative;
+        padding: 18px 14px 16px;
+        border-radius: 20px;
+        border: 1px solid rgba(212, 175, 55, 0.25);
+        background:
+          linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)),
+          radial-gradient(circle at top, rgba(212, 175, 55, 0.09), transparent 60%);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+        text-align: center;
+        transform: translateY(0);
+        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(242, 217, 139, 0.45);
+        box-shadow: 0 14px 28px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.05);
+      }
+
+      .stat-label {
+        display: block;
+        font-family: "Cinzel", serif;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-size: 0.78rem;
+        color: var(--gold-soft);
+        opacity: 0.9;
+        margin-bottom: 12px;
+      }
+
+      .stat-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        margin: 0 auto;
+        font-family: "Cinzel", serif;
+        font-size: 2.1rem;
+        font-weight: 800;
+        color: #fff7e3;
+        background:
+          radial-gradient(circle at 30% 28%, rgba(255,255,255,0.24), transparent 26%),
+          linear-gradient(180deg, rgba(212,175,55,0.34), rgba(102, 72, 24, 0.52));
+        border: 1px solid rgba(255, 232, 168, 0.22);
+        box-shadow:
+          inset 0 10px 24px rgba(255,255,255,0.06),
+          0 10px 20px rgba(0,0,0,0.25);
+        transition: transform 0.14s ease, opacity 0.14s ease;
+        will-change: transform, opacity;
+      }
+
+      .stat-number.rolling {
+        transform: scale(1.08) rotate(-2deg);
+        opacity: 0.75;
+      }
+
+      .footnote {
+        margin-top: 20px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+
+      .dice-line {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin: 0 0 18px;
+        color: var(--gold-soft);
+        font-size: 1.2rem;
+        opacity: 0.75;
+      }
+
+      .dice-line span {
+        animation: float 3.5s ease-in-out infinite;
+      }
+
+      .dice-line span:nth-child(2) { animation-delay: 0.2s; }
+      .dice-line span:nth-child(3) { animation-delay: 0.4s; }
+      .dice-line span:nth-child(4) { animation-delay: 0.6s; }
+      .dice-line span:nth-child(5) { animation-delay: 0.8s; }
+      .dice-line span:nth-child(6) { animation-delay: 1s; }
+
+      .footer {
+        margin-top: 28px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(212, 175, 55, 0.15);
+        text-align: center;
+        font-size: 0.8rem;
+        color: var(--muted);
+        opacity: 0.8;
+      }
+
+      .footer a {
+        color: var(--gold-soft);
+        text-decoration: none;
+        transition: opacity 0.2s ease;
+      }
+
+      .footer a:hover {
+        opacity: 0.75;
+        text-decoration: underline;
+      }
+
+      @keyframes float {
+        0%, 100% { transform: translateY(0); opacity: 0.7; }
+        50% { transform: translateY(-5px); opacity: 1; }
+      }
+
+      @media (max-width: 768px) {
+        .stats-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 480px) {
+        .spell-panel {
+          padding: 24px 16px;
+        }
+
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .stat-number {
+          width: 76px;
+          height: 76px;
+          font-size: 1.9rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="page-wrap">
+      <section class="spell-panel container">
+        <div class="dice-line" aria-hidden="true">
+          <span>⚀</span><span>⚁</span><span>⚂</span><span>⚃</span><span>⚄</span><span>⚅</span>
+        </div>
+
+        <h1 class="title">Tirada de atributos</h1>
+        <p class="subtitle">
+          Se tiran 4d6, se descarta el más bajo y se repite 6 veces para sacar tus atributos iniciales.
+        </p>
+
+        <div class="action-row">
+          <a id="roll-btn" class="btn btn-roll btn-lg" href="/" role="button">Generar nueva tirada</a>
+        </div>
+
+        <div class="stats-grid">
+          {% for resultado in resultados %}
+          <article class="stat-card">
+            <span class="stat-label">Atributo {{ loop.index }}</span>
+            <div class="stat-number">{{ resultado }}</div>
+          </article>
+          {% endfor %}
+        </div>
+
+        <p id="status" class="footnote">Pulsa el botón para volver a tirar los dados.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div>© 2026 Asier Gallego Roca</div>
+      <div>
+        <a href="https://github.com/asiernoide254/dndstats" target="_blank">
+          Ver repositorio
+        </a>
+      </div>
+    </footer>
+
+    <script>
+      const rollBtn = document.getElementById("roll-btn");
+      const statusText = document.getElementById("status");
+      const numbers = Array.from(document.querySelectorAll(".stat-number"));
+
+      function randomStat() {
+        const dice = Array.from({ length: 4 }, () => Math.floor(Math.random() * 6) + 1);
+        dice.sort((a, b) => a - b);
+        return dice[1] + dice[2] + dice[3];
+      }
+
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      async function animateRoll(finalValues) {
+        rollBtn.classList.add("disabled");
+        rollBtn.setAttribute("aria-disabled", "true");
+        rollBtn.style.pointerEvents = "none";
+        statusText.textContent = "Tirando los dados...";
+
+        for (let i = 0; i < 14; i++) {
+          numbers.forEach((el) => {
+            el.textContent = randomStat();
+            el.classList.add("rolling");
+          });
+
+          await sleep(65 + i * 8);
+        }
+
+        numbers.forEach((el, idx) => {
+          el.textContent = finalValues[idx];
+          el.classList.remove("rolling");
+          el.animate(
+            [
+              { transform: "scale(1)", opacity: 1 },
+              { transform: "scale(1.12)", opacity: 0.88 },
+              { transform: "scale(1)", opacity: 1 },
+            ],
+            { duration: 260, easing: "ease-out" }
+          );
+        });
+
+        statusText.textContent = "¡Lista tu nueva hoja de atributos!";
+        rollBtn.classList.remove("disabled");
+        rollBtn.removeAttribute("aria-disabled");
+        rollBtn.style.pointerEvents = "";
+      }
+
+      rollBtn.addEventListener("click", async (e) => {
+        e.preventDefault();
+
+        try {
+          const response = await fetch("/roll", { headers: { "Accept": "application/json" } });
+          if (!response.ok) throw new Error("No se pudo obtener la tirada.");
+          const data = await response.json();
+          await animateRoll(data.resultados);
+        } catch (error) {
+          statusText.textContent = "Ha habido un error al tirar los dados.";
+          console.error(error);
+        }
+      });
+    </script>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-w76AqPfDkMBDXo30jS1Sgez6pr3x5MlQ1ZAGC+nuB+EYdgRZgiwxhTBTkF7CXvN"
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>
