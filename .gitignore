@@ -129,3 +129,5 @@ dmypy.json
 .pyre/
 
 .space
+# Claude Code
+.claude/
