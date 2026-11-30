@@ -20,10 +20,11 @@ LOCALES = {
 
 
 def elegir_idioma(accept_language: str, forzado: Optional[str] = None) -> str:
-    """Elige el idioma: ?lang= si es válido; si no, el principal del navegador si lo
-    tenemos traducido; en cualquier otro caso, inglés.
+    """Elige el idioma: ?lang= si es válido; si no, el primero de la lista del
+    navegador (por orden de preferencia) que tengamos traducido; si no hay
+    ninguno, inglés.
 
-    Solo cuenta el idioma principal: con "fr, es;q=0.5" sale inglés, no español.
+    Ejemplos: "fr, es;q=0.5" → es · "fr, en;q=0.8, es;q=0.5" → en · "fr, de" → en.
     """
     if forzado and forzado.lower() in LOCALES:
         return forzado.lower()
@@ -42,10 +43,9 @@ def elegir_idioma(accept_language: str, forzado: Optional[str] = None) -> str:
         if etiqueta and q > 0:
             preferencias.append((-q, orden, etiqueta.split("-")[0].lower()))
 
-    if preferencias:
-        principal = min(preferencias)[2]
-        if principal in LOCALES:
-            return principal
+    for _, _, idioma in sorted(preferencias):
+        if idioma in LOCALES:
+            return idioma
     return DEFAULT_LANG
 
 
