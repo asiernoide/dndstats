@@ -257,8 +257,18 @@
         height: var(--die);
       }
 
-      .die-slot.dropped .die-tilt {
-        opacity: 0.3;
+      /* El descartado se apaga oscureciendo sus colores: bajarle la opacidad aplanaría
+         el 3D y lo convertiría en un cuadrado translúcido */
+      .die-slot.dropped .face {
+        background: radial-gradient(circle, #1e1839 40%, #110e22 100%);
+      }
+
+      .die-slot.dropped .face.filler {
+        background: #110e22;
+      }
+
+      .die-slot.dropped .pip {
+        background: #6b5c38;
       }
 
       .die-slot::after {
@@ -284,7 +294,6 @@
         height: 100%;
         transform-style: preserve-3d;
         transform: rotateX(-20deg) rotateY(24deg);
-        transition: opacity 0.45s ease;
       }
 
       .die {
@@ -302,8 +311,9 @@
         grid-template: repeat(3, 1fr) / repeat(3, 1fr);
         padding: 15%;
         border-radius: 20%;
-        background: #2e2358;
-        border: 1px solid rgba(232, 194, 106, 0.6);
+        /* Sin reborde: cada cara se oscurece hacia los bordes, como la luz en un canto
+           redondeado, y así las aristas se distinguen aunque todas sean del mismo color */
+        background: radial-gradient(circle, #352a6b 40%, #211942 100%);
         backface-visibility: hidden;
         --half: calc(var(--die) / 2);
       }
@@ -316,6 +326,7 @@
         padding: 0;
         border: 0;
         border-radius: 0;
+        background: #211942;
         --half: calc(var(--die) * 0.3);
       }
 
@@ -332,6 +343,7 @@
         place-self: center;
         border-radius: 50%;
         background: var(--gold);
+        transition: background-color 0.45s ease;
       }
 
       /* ---------- Libro de cuentas + acción ---------- */
