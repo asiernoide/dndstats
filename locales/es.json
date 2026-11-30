@@ -1,12 +1,12 @@
 {
   "meta": {
-    "title": "Tirada de atributos | D&D",
+    "title": "DnD Stats · Tirada de atributos de D&D",
     "description": "Tira 4d6, descarta el menor y genera los seis atributos de tu personaje de D&D."
   },
   "sigil": "QUE LOS DADOS DECIDAN TU DESTINO ✦ FUERZA ✦ DESTREZA ✦ CONSTITUCIÓN ✦ INTELIGENCIA ✦ SABIDURÍA ✦ CARISMA ✦",
   "header": {
     "eyebrow": "4d6 · descarta el menor",
-    "title": "Tirada de atributos",
+    "title": "DnD Stats",
     "lede": "Seis veces lanzas los dados; seis veces responde el destino."
   },
   "board": {
