@@ -264,6 +264,10 @@
         border-color: rgba(232, 194, 106, 0.2);
       }
 
+      .die-slot.dropped .face.core {
+        background: #100d1f;
+      }
+
       .die-slot.dropped .pip {
         background: #5c5033;
       }
@@ -315,14 +319,15 @@
         --z: calc(var(--die) / 2);
       }
 
-      /* Relleno de las esquinas: un segundo cubo del mismo color, justo por debajo de las
-         caras y casi sin redondear, que tapa los huecos que dejan las caras redondeadas en
-         los vértices. Así el dado se ve macizo. */
+      /* Núcleo macizo: un segundo cubo, apenas metido hacia dentro y con esquinas menos
+         redondeadas, que tapa los huecos que dejan las caras redondeadas en aristas y
+         vértices. Así el dado no se ve hueco y las aristas parecen biseladas. */
       .face.core {
         padding: 0;
         border: 0;
-        border-radius: 4%;
-        --z: calc(var(--die) / 2 - 0.5px);
+        border-radius: 9%;
+        background: #1e1740;
+        --z: calc(var(--die) * 0.47);
       }
 
       .face[data-f="1"] { transform: translateZ(var(--z)); }
