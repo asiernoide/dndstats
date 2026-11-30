@@ -5,6 +5,7 @@
   },
   "sigil": "QUE LOS DADOS DECIDAN TU DESTINO ✦ FUERZA ✦ DESTREZA ✦ CONSTITUCIÓN ✦ INTELIGENCIA ✦ SABIDURÍA ✦ CARISMA ✦",
   "header": {
+    "eyebrow": "4d6 · descarta el menor",
     "title": "Tirada de atributos",
     "lede": "Seis veces lanzas los dados; seis veces responde el destino."
   },
