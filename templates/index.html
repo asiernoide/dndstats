@@ -308,6 +308,17 @@
         --half: calc(var(--die) / 2);
       }
 
+      /* Relleno de las esquinas (técnica de GitSquared/diceroll): detrás de cada cara hay
+         una capa cuadrada del mismo color, metida hacia dentro exactamente lo que mide el
+         radio de las esquinas (20 % del dado). Así tapa los huecos de los vértices sin
+         asomar nunca por fuera del contorno redondeado. */
+      .face.filler {
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        --half: calc(var(--die) * 0.3);
+      }
+
       .face[data-f="1"] { transform: translateZ(var(--half)); }
       .face[data-f="6"] { transform: rotateY(180deg) translateZ(var(--half)); }
       .face[data-f="3"] { transform: rotateY(90deg) translateZ(var(--half)); }
@@ -1296,6 +1307,13 @@
           const die = document.createElement("div");
           die.className = "die";
           die.dataset.turns = "0";
+
+          for (let f = 1; f <= 6; f++) {
+            const filler = document.createElement("div");
+            filler.className = "face filler";
+            filler.dataset.f = f;
+            die.appendChild(filler);
+          }
 
           for (let f = 1; f <= 6; f++) {
             const face = document.createElement("div");
