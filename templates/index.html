@@ -257,19 +257,8 @@
         height: var(--die);
       }
 
-      /* El descartado se apaga cambiando sus colores: la opacidad aplanaría el 3D
-         y dejaría ver las caras de atrás a través del dado */
-      .die-slot.dropped .face {
-        background: #17132b;
-        border-color: rgba(232, 194, 106, 0.2);
-      }
-
-      .die-slot.dropped .face.core {
-        background: #100d1f;
-      }
-
-      .die-slot.dropped .pip {
-        background: #5c5033;
+      .die-slot.dropped .die-tilt {
+        opacity: 0.3;
       }
 
       .die-slot::after {
@@ -295,6 +284,7 @@
         height: 100%;
         transform-style: preserve-3d;
         transform: rotateX(-20deg) rotateY(24deg);
+        transition: opacity 0.45s ease;
       }
 
       .die {
@@ -315,27 +305,15 @@
         background: #2e2358;
         border: 1px solid rgba(232, 194, 106, 0.6);
         backface-visibility: hidden;
-        transition: background-color 0.4s ease, border-color 0.4s ease;
-        --z: calc(var(--die) / 2);
+        --half: calc(var(--die) / 2);
       }
 
-      /* Núcleo macizo: un segundo cubo, apenas metido hacia dentro y con esquinas menos
-         redondeadas, que tapa los huecos que dejan las caras redondeadas en aristas y
-         vértices. Así el dado no se ve hueco y las aristas parecen biseladas. */
-      .face.core {
-        padding: 0;
-        border: 0;
-        border-radius: 9%;
-        background: #1e1740;
-        --z: calc(var(--die) * 0.47);
-      }
-
-      .face[data-f="1"] { transform: translateZ(var(--z)); }
-      .face[data-f="6"] { transform: rotateY(180deg) translateZ(var(--z)); }
-      .face[data-f="3"] { transform: rotateY(90deg) translateZ(var(--z)); }
-      .face[data-f="4"] { transform: rotateY(-90deg) translateZ(var(--z)); }
-      .face[data-f="2"] { transform: rotateX(90deg) translateZ(var(--z)); }
-      .face[data-f="5"] { transform: rotateX(-90deg) translateZ(var(--z)); }
+      .face[data-f="1"] { transform: translateZ(var(--half)); }
+      .face[data-f="6"] { transform: rotateY(180deg) translateZ(var(--half)); }
+      .face[data-f="3"] { transform: rotateY(90deg) translateZ(var(--half)); }
+      .face[data-f="4"] { transform: rotateY(-90deg) translateZ(var(--half)); }
+      .face[data-f="2"] { transform: rotateX(90deg) translateZ(var(--half)); }
+      .face[data-f="5"] { transform: rotateX(-90deg) translateZ(var(--half)); }
 
       .pip {
         width: 78%;
@@ -343,7 +321,6 @@
         place-self: center;
         border-radius: 50%;
         background: var(--gold);
-        transition: background-color 0.4s ease;
       }
 
       /* ---------- Libro de cuentas + acción ---------- */
@@ -1319,13 +1296,6 @@
           const die = document.createElement("div");
           die.className = "die";
           die.dataset.turns = "0";
-
-          for (let f = 1; f <= 6; f++) {
-            const core = document.createElement("div");
-            core.className = "face core";
-            core.dataset.f = f;
-            die.appendChild(core);
-          }
 
           for (let f = 1; f <= 6; f++) {
             const face = document.createElement("div");
