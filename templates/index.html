@@ -33,7 +33,7 @@
         --muted: #b3a994;
 
         --gap: clamp(8px, 1.6dvh, 18px);
-        --die: clamp(16px, min(3.7dvh, 4.6vw), 34px);
+        --die: clamp(18px, min(4.8dvh, 6.4vw), 46px);
         --spin: 1100ms;
         --ease-land: cubic-bezier(0.18, 0.75, 0.25, 1.04);
       }
@@ -241,7 +241,7 @@
         position: absolute;
         left: 50%;
         top: 48%;
-        width: 120%;
+        width: 100%;
         aspect-ratio: 1;
         translate: -50% -50%;
         background: radial-gradient(circle, var(--aura), transparent 60%);
@@ -351,10 +351,26 @@
 
       /* ---------- Dados 3D ---------- */
       .dice {
+        position: relative;
         display: flex;
         gap: calc(var(--die) * 0.42);
         perspective: 500px;
         padding: 2px 4px;
+      }
+
+      /* Con WebGL disponible los dados se dibujan con three.js en este lienzo, que sobresale
+         de la bandeja para que quepan al girar. Su tamaño y posición exactos los fija el
+         script, ajustados a los píxeles de la pantalla. Las casillas siguen marcando la
+         posición de cada dado y llevan encima el tachón del descartado. */
+      .dice-canvas {
+        position: absolute;
+        left: 0;
+        top: 0;
+        pointer-events: none;
+      }
+
+      .dice-3d .die-tilt {
+        visibility: hidden;
       }
 
       .die-slot {
@@ -363,9 +379,21 @@
         height: var(--die);
       }
 
-      .die-slot.dropped .die-tilt {
-        opacity: 0.3;
-        filter: grayscale(0.8);
+      /* El descartado se apaga oscureciendo sus colores: bajarle la opacidad aplanaría
+         el 3D y lo convertiría en un cuadrado translúcido */
+      .die-slot.dropped .face {
+        background: linear-gradient(145deg, #2a2150, #100b20 80%);
+        box-shadow: inset 0 0 0 1px rgba(232, 194, 106, 0.2);
+      }
+
+      .die-slot.dropped .face.filler {
+        background: #17112d;
+        box-shadow: none;
+      }
+
+      .die-slot.dropped .pip {
+        background: #5e5034;
+        box-shadow: none;
       }
 
       .die-slot::after {
@@ -392,7 +420,6 @@
         height: 100%;
         transform-style: preserve-3d;
         transform: rotateX(-20deg) rotateY(24deg);
-        transition: opacity 0.45s ease, filter 0.45s ease;
       }
 
       .die {
@@ -417,6 +444,18 @@
           inset 2px 2px 4px rgba(196, 181, 253, 0.25);
         backface-visibility: hidden;
         --half: calc(var(--die) / 2);
+      }
+
+      /* Relleno de las esquinas (técnica de GitSquared/diceroll): detrás de cada cara hay
+         una capa cuadrada, metida hacia dentro exactamente lo que mide el radio de las
+         esquinas (20 % del dado). Así tapa los huecos de los vértices sin asomar nunca por
+         fuera del contorno redondeado. */
+      .face.filler {
+        padding: 0;
+        border-radius: 0;
+        background: #2a1f55;
+        box-shadow: none;
+        --half: calc(var(--die) * 0.3);
       }
 
       .face[data-f="1"] { transform: translateZ(var(--half)); }
@@ -1174,7 +1213,7 @@
       /* Móvil en horizontal: una sola fila de sellos */
       @media (orientation: landscape) and (max-height: 520px) {
         :root {
-          --die: clamp(12px, 5.2dvh, 22px);
+          --die: clamp(12px, min(6dvh, 2.3vw), 24px);
         }
 
         .board {
@@ -1489,6 +1528,13 @@
           die.dataset.turns = "0";
 
           for (let f = 1; f <= 6; f++) {
+            const filler = document.createElement("div");
+            filler.className = "face filler";
+            filler.dataset.f = f;
+            die.appendChild(filler);
+          }
+
+          for (let f = 1; f <= 6; f++) {
             const face = document.createElement("div");
             face.className = "face";
             face.dataset.f = f;
@@ -1515,6 +1561,10 @@
           const jitter = spin ? Math.floor(Math.random() * 2) : 0;
           die.style.transform =
             `rotateX(${rx + 360 * (turns + jitter)}deg) rotateY(${ry + 360 * turns}deg) rotateZ(${360 * turns}deg)`;
+
+          const slot = die.closest(".die-slot");
+          slot.dataset.value = value;
+          window.dice3d?.roll(slot, value, spin);
         }
 
         // Prepara los dados de cada sello
@@ -1717,10 +1767,268 @@
           if (e.key === "ArrowLeft") showStep(current - 1);
         });
 
-        // Tirada inicial (la calcula el servidor) con animación de entrada
+        // Tirada inicial (la calcula el servidor) con animación de entrada. Espera a los
+        // dados de three.js; si no llegan a tiempo, se usan los dados CSS.
         const initial = JSON.parse(document.getElementById("initial-data").textContent);
-        requestAnimationFrame(() => cast(initial));
+        const dice3dReady = new Promise((resolve) => {
+          window.addEventListener("dice3d-ready", resolve, { once: true });
+          setTimeout(resolve, 3000);
+        });
+        dice3dReady.then(() => requestAnimationFrame(() => cast(initial)));
       })();
+    </script>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+
+    <script type="module">
+      // Dados 3D con three.js. Un solo contexto WebGL dibuja cada bandeja y la copia a su
+      // lienzo (con 28 dados, un contexto por bandeja superaría el límite del navegador).
+      // Si este módulo no carga, la página sigue con los dados CSS.
+      import * as THREE from "three";
+      import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const spinMs = () =>
+        reducedMotion.matches ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--spin"));
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setClearColor(0x000000, 0);
+
+      // ---------- Caras ----------
+      const PIPS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+      // Orden de las caras en BoxGeometry: +x, −x, +y, −y, +z, −z (los opuestos suman 7)
+      const VALUE_BY_SIDE = [3, 4, 2, 5, 1, 6];
+      // Giro (x, y) que deja cada valor mirando al espectador (+z)
+      const BASE = {
+        1: [0, 0],
+        6: [0, Math.PI],
+        3: [0, -Math.PI / 2],
+        4: [0, Math.PI / 2],
+        2: [Math.PI / 2, 0],
+        5: [-Math.PI / 2, 0],
+      };
+
+      function faceTexture(value) {
+        const size = 256;
+        const c = document.createElement("canvas");
+        c.width = c.height = size;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#3a2d78";
+        ctx.fillRect(0, 0, size, size);
+        const r = size * 0.088;
+        PIPS[value].forEach((cell) => {
+          const col = (cell - 1) % 3;
+          const row = Math.floor((cell - 1) / 3);
+          const x = size * (0.2 + 0.6 * ((col + 0.5) / 3));
+          const y = size * (0.2 + 0.6 * ((row + 0.5) / 3));
+          // Punto hundido: más claro abajo a la derecha, donde no le da la sombra del borde
+          const g = ctx.createRadialGradient(x + r * 0.25, y + r * 0.3, r * 0.1, x, y, r);
+          g.addColorStop(0, "#f7e3a6");
+          g.addColorStop(0.7, "#e2b95e");
+          g.addColorStop(1, "#8f6524");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 4;
+        return tex;
+      }
+
+      const textures = VALUE_BY_SIDE.map(faceTexture);
+      const geometry = new RoundedBoxGeometry(1, 1, 1, 5, 0.17);
+
+      // ---------- Animación ----------
+      // Misma curva que --ease-land: cubic-bezier(0.18, 0.75, 0.25, 1.04)
+      function bezier(x1, y1, x2, y2) {
+        const curve = (t, a, b) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+        return (x) => {
+          let lo = 0;
+          let hi = 1;
+          let t = x;
+          for (let i = 0; i < 24; i++) {
+            t = (lo + hi) / 2;
+            if (curve(t, x1, x2) < x) lo = t;
+            else hi = t;
+          }
+          return curve(t, y1, y2);
+        };
+      }
+      const ease = bezier(0.18, 0.75, 0.25, 1.04);
+      const TAU = Math.PI * 2;
+      const DIM_MS = 450;
+
+      const trays = [];
+      const bySlot = new Map();
+      let raf = 0;
+      let lastFrame = 0;
+      const request = () => {
+        if (!raf) raf = requestAnimationFrame(frame);
+      };
+
+      class Tray {
+        constructor(el) {
+          this.el = el;
+          this.canvas = document.createElement("canvas");
+          this.canvas.className = "dice-canvas";
+          el.prepend(this.canvas);
+          this.ctx = this.canvas.getContext("2d");
+          this.scene = new THREE.Scene();
+          this.scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+          const key = new THREE.DirectionalLight(0xfff0d0, 2.4);
+          key.position.set(-0.6, 1, 1.1);
+          const rim = new THREE.DirectionalLight(0xc4b5fd, 0.9);
+          rim.position.set(1, -0.3, 0.6);
+          this.scene.add(key, rim);
+          this.camera = new THREE.OrthographicCamera();
+          this.dice = Array.from(el.querySelectorAll(".die-slot")).map((slot) => this.addDie(slot));
+          this.dirty = true;
+          this.layout();
+        }
+
+        addDie(slot) {
+          const materials = textures.map(
+            (map) => new THREE.MeshPhongMaterial({ map, shininess: 55, specular: 0x5a4a32 })
+          );
+          const mesh = new THREE.Mesh(geometry, materials);
+          // Vista algo desde arriba y a la derecha, como los dados CSS
+          const tilt = new THREE.Group();
+          tilt.rotation.set(0.36, -0.42, 0);
+          tilt.add(mesh);
+          this.scene.add(tilt);
+          const [bx, by] = BASE[slot.dataset.value] || BASE[1];
+          const die = { slot, mesh, tilt, materials, rot: { x: bx, y: by, z: 0 }, turns: 0, anim: null, dim: 0 };
+          mesh.rotation.set(bx, by, 0);
+          bySlot.set(slot, die);
+          new MutationObserver(() => {
+            this.dirty = true;
+            request();
+          }).observe(slot, { attributes: true, attributeFilter: ["class"] });
+          return die;
+        }
+
+        // Encaja el lienzo en la rejilla de píxeles físicos de la pantalla. Si quedara en una
+        // posición o con un tamaño fraccionario, el navegador reescalaría la imagen y los
+        // dados se verían borrosos.
+        layout() {
+          const tray = this.el.getBoundingClientRect();
+          const first = this.dice[0]?.slot.getBoundingClientRect();
+          this.visible = tray.width > 0 && tray.height > 0 && first?.width > 0;
+          if (!this.visible) return;
+          const dpr = window.devicePixelRatio || 1;
+          const pad = first.width * 0.6; // margen para que quepan al girar
+          const x0 = Math.round((tray.left - pad) * dpr);
+          const y0 = Math.round((tray.top - pad) * dpr);
+          const x1 = Math.round((tray.right + pad) * dpr);
+          const y1 = Math.round((tray.bottom + pad) * dpr);
+          const left = x0 / dpr;
+          const top = y0 / dpr;
+          const w = (x1 - x0) / dpr;
+          const h = (y1 - y0) / dpr;
+
+          if (this.canvas.width !== x1 - x0 || this.canvas.height !== y1 - y0) {
+            this.canvas.width = x1 - x0;
+            this.canvas.height = y1 - y0;
+          }
+          Object.assign(this.canvas.style, {
+            width: `${w}px`,
+            height: `${h}px`,
+            transform: `translate(${left - tray.left}px, ${top - tray.top}px)`,
+          });
+          Object.assign(this.camera, { left: -w / 2, right: w / 2, top: h / 2, bottom: -h / 2, near: -1000, far: 1000 });
+          this.camera.updateProjectionMatrix();
+          this.dice.forEach((d) => {
+            const r = d.slot.getBoundingClientRect();
+            d.tilt.position.set(r.left + r.width / 2 - left - w / 2, h / 2 - (r.top + r.height / 2 - top), 0);
+            d.tilt.scale.setScalar(r.width);
+          });
+        }
+
+        render() {
+          // Se recoloca en cada dibujo: así sigue encajado aunque la bandeja se mueva
+          // (por ejemplo, mientras se abre el diálogo de ayuda)
+          this.layout();
+          if (!this.visible) return;
+          const { width, height } = this.canvas;
+          renderer.setPixelRatio(1);
+          renderer.setSize(width, height, false);
+          renderer.render(this.scene, this.camera);
+          this.ctx.clearRect(0, 0, width, height);
+          this.ctx.drawImage(renderer.domElement, 0, 0);
+          this.dirty = false;
+        }
+      }
+
+      function frame(now) {
+        raf = 0;
+        const dt = lastFrame ? Math.min(now - lastFrame, 100) : 16;
+        lastFrame = now;
+        let busy = false;
+
+        trays.forEach((tray) => {
+          tray.dice.forEach((d) => {
+            if (d.anim) {
+              const { from, to, start, dur } = d.anim;
+              const k = dur ? Math.min(1, Math.max(0, (now - start) / dur)) : 1;
+              const e = ease(k);
+              ["x", "y", "z"].forEach((a) => (d.rot[a] = from[a] + (to[a] - from[a]) * e));
+              d.mesh.rotation.set(d.rot.x, d.rot.y, d.rot.z);
+              if (k >= 1) d.anim = null;
+              else busy = true;
+              tray.dirty = true;
+            }
+            const target = d.slot.classList.contains("dropped") ? 1 : 0;
+            if (d.dim !== target) {
+              const step = reducedMotion.matches ? 1 : dt / DIM_MS;
+              d.dim = target > d.dim ? Math.min(target, d.dim + step) : Math.max(target, d.dim - step);
+              const shade = 1 - 0.6 * d.dim;
+              d.materials.forEach((m) => m.color.setScalar(shade));
+              if (d.dim !== target) busy = true;
+              tray.dirty = true;
+            }
+          });
+          if (tray.dirty) tray.render();
+        });
+
+        if (busy) request();
+        else lastFrame = 0;
+      }
+
+      function roll(slot, value, spin) {
+        const die = bySlot.get(slot);
+        if (!die) return;
+        die.turns += spin ? 2 : 0;
+        // Cada dado gira algo distinto para que no se muevan al unísono
+        const jitter = spin ? Math.floor(Math.random() * 2) : 0;
+        const [bx, by] = BASE[value];
+        const to = { x: bx + TAU * (die.turns + jitter), y: by + TAU * die.turns, z: TAU * die.turns };
+        die.anim = { from: { ...die.rot }, to, start: performance.now(), dur: spin ? spinMs() : 0 };
+        request();
+      }
+
+      document.querySelectorAll(".dice").forEach((el) => trays.push(new Tray(el)));
+      const redrawAll = () => {
+        trays.forEach((t) => (t.dirty = true));
+        request();
+      };
+      const resizer = new ResizeObserver(redrawAll);
+      trays.forEach((t) => resizer.observe(t.el));
+      // También cambia la densidad de píxeles al hacer zoom o pasar a otra pantalla
+      window.addEventListener("resize", redrawAll);
+
+      document.documentElement.classList.add("dice-3d");
+      window.dice3d = { roll };
+      request();
+      window.dispatchEvent(new Event("dice3d-ready"));
     </script>
   </body>
 </html>

@@ -16,7 +16,7 @@ Cada tirada se muestra con sus cuatro dados en 3D, el dado descartado tachado, l
 ## Características
 
 - **Tirada 4d6 por característica:** se tiran cuatro dados de seis caras, se descarta el más bajo y se suman los otros tres. Se repite seis veces.
-- **Dados 3D animados** que muestran la cara real de cada resultado.
+- **Dados 3D animados** con [three.js](https://threejs.org/) que muestran la cara real de cada resultado. Si three.js no carga, se dibujan con CSS.
 - **Modificador** de cada puntuación y color según su valor: violeta si es alta (16 o más) y rojizo si es baja (8 o menos).
 - **Resumen** con el total (sobre 108), la suma de modificadores y un veredicto: Legendaria, Heroica, Sólida, Modesta o Aciaga.
 - **Ayuda «Cómo funciona»** en tres pasos, con una demo animada del método y la tabla de modificadores.
@@ -44,7 +44,7 @@ El veredicto compara el total de las seis tiradas con la media esperada, que ron
 ## Tecnologías
 
 - **Backend:** [FastAPI](https://fastapi.tiangolo.com/) con plantillas [Jinja2](https://jinja.palletsprojects.com/), servido con [Uvicorn](https://www.uvicorn.org/).
-- **Frontend:** HTML, CSS y JavaScript sin frameworks, todo en una sola plantilla. Usa las fuentes Cinzel y EB Garamond de Google Fonts.
+- **Frontend:** HTML, CSS y JavaScript sin frameworks, todo en una sola plantilla. Los dados usan three.js desde jsDelivr. Usa las fuentes Cinzel y EB Garamond de Google Fonts.
 
 ## Ejecutar en local
 
