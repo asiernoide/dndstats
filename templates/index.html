@@ -34,7 +34,7 @@
         --muted: #b3a994;
 
         --gap: clamp(8px, 1.6dvh, 18px);
-        --die: clamp(16px, min(3.7dvh, 4.6vw), 34px);
+        --die: clamp(18px, min(4.8dvh, 6.4vw), 46px);
         --spin: 1100ms;
         --ease-land: cubic-bezier(0.18, 0.75, 0.25, 1.04);
       }
@@ -1031,7 +1031,7 @@
       /* Móvil en horizontal: una sola fila de sellos */
       @media (orientation: landscape) and (max-height: 520px) {
         :root {
-          --die: clamp(12px, 5.2dvh, 22px);
+          --die: clamp(12px, min(6dvh, 2.3vw), 24px);
         }
 
         .board {
@@ -1605,7 +1605,7 @@
       };
 
       function faceTexture(value) {
-        const size = 256;
+        const size = 512;
         const c = document.createElement("canvas");
         c.width = c.height = size;
         const ctx = c.getContext("2d");
@@ -1620,8 +1620,8 @@
           // Punto hundido: más claro abajo a la derecha, donde no le da la sombra del borde
           const g = ctx.createRadialGradient(x + r * 0.25, y + r * 0.3, r * 0.1, x, y, r);
           g.addColorStop(0, "#f7e3a6");
-          g.addColorStop(0.7, "#e2b95e");
-          g.addColorStop(1, "#8f6524");
+          g.addColorStop(0.8, "#e6bf63");
+          g.addColorStop(1, "#c2913d");
           ctx.fillStyle = g;
           ctx.beginPath();
           ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -1629,7 +1629,7 @@
         });
         const tex = new THREE.CanvasTexture(c);
         tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = 4;
+        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
         return tex;
       }
 
