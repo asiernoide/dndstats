@@ -253,14 +253,13 @@
       }
 
       /* Con WebGL disponible los dados se dibujan con three.js en este lienzo, que sobresale
-         de la bandeja para que quepan al girar. Las casillas siguen marcando la posición de
-         cada dado y llevan encima el tachón del descartado. */
+         de la bandeja para que quepan al girar. Su tamaño y posición exactos los fija el
+         script, ajustados a los píxeles de la pantalla. Las casillas siguen marcando la
+         posición de cada dado y llevan encima el tachón del descartado. */
       .dice-canvas {
         position: absolute;
-        left: calc(var(--die) * -0.6);
-        top: calc(var(--die) * -0.6);
-        width: calc(100% + var(--die) * 1.2);
-        height: calc(100% + var(--die) * 1.2);
+        left: 0;
+        top: 0;
         pointer-events: none;
       }
 
@@ -1706,30 +1705,47 @@
           return die;
         }
 
+        // Encaja el lienzo en la rejilla de píxeles físicos de la pantalla. Si quedara en una
+        // posición o con un tamaño fraccionario, el navegador reescalaría la imagen y los
+        // dados se verían borrosos.
         layout() {
-          const w = this.canvas.offsetWidth;
-          const h = this.canvas.offsetHeight;
-          this.visible = w > 0 && h > 0;
+          const tray = this.el.getBoundingClientRect();
+          const first = this.dice[0]?.slot.getBoundingClientRect();
+          this.visible = tray.width > 0 && tray.height > 0 && first?.width > 0;
           if (!this.visible) return;
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          this.canvas.width = Math.round(w * dpr);
-          this.canvas.height = Math.round(h * dpr);
+          const dpr = window.devicePixelRatio || 1;
+          const pad = first.width * 0.6; // margen para que quepan al girar
+          const x0 = Math.round((tray.left - pad) * dpr);
+          const y0 = Math.round((tray.top - pad) * dpr);
+          const x1 = Math.round((tray.right + pad) * dpr);
+          const y1 = Math.round((tray.bottom + pad) * dpr);
+          const left = x0 / dpr;
+          const top = y0 / dpr;
+          const w = (x1 - x0) / dpr;
+          const h = (y1 - y0) / dpr;
+
+          if (this.canvas.width !== x1 - x0 || this.canvas.height !== y1 - y0) {
+            this.canvas.width = x1 - x0;
+            this.canvas.height = y1 - y0;
+          }
+          Object.assign(this.canvas.style, {
+            width: `${w}px`,
+            height: `${h}px`,
+            transform: `translate(${left - tray.left}px, ${top - tray.top}px)`,
+          });
           Object.assign(this.camera, { left: -w / 2, right: w / 2, top: h / 2, bottom: -h / 2, near: -1000, far: 1000 });
           this.camera.updateProjectionMatrix();
-          // Medidas relativas a la bandeja, que no cambian con las transformaciones del diálogo
-          const ox = this.canvas.offsetLeft;
-          const oy = this.canvas.offsetTop;
           this.dice.forEach((d) => {
-            const s = d.slot.offsetWidth;
-            const cx = d.slot.offsetLeft + s / 2 - ox;
-            const cy = d.slot.offsetTop + d.slot.offsetHeight / 2 - oy;
-            d.tilt.position.set(cx - w / 2, h / 2 - cy, 0);
-            d.tilt.scale.setScalar(s);
+            const r = d.slot.getBoundingClientRect();
+            d.tilt.position.set(r.left + r.width / 2 - left - w / 2, h / 2 - (r.top + r.height / 2 - top), 0);
+            d.tilt.scale.setScalar(r.width);
           });
-          this.dirty = true;
         }
 
         render() {
+          // Se recoloca en cada dibujo: así sigue encajado aunque la bandeja se mueva
+          // (por ejemplo, mientras se abre el diálogo de ayuda)
+          this.layout();
           if (!this.visible) return;
           const { width, height } = this.canvas;
           renderer.setPixelRatio(1);
@@ -1789,11 +1805,14 @@
       }
 
       document.querySelectorAll(".dice").forEach((el) => trays.push(new Tray(el)));
-      const resizer = new ResizeObserver((entries) => {
-        entries.forEach((entry) => trays.find((t) => t.el === entry.target)?.layout());
+      const redrawAll = () => {
+        trays.forEach((t) => (t.dirty = true));
         request();
-      });
+      };
+      const resizer = new ResizeObserver(redrawAll);
       trays.forEach((t) => resizer.observe(t.el));
+      // También cambia la densidad de píxeles al hacer zoom o pasar a otra pantalla
+      window.addEventListener("resize", redrawAll);
 
       document.documentElement.classList.add("dice-3d");
       window.dice3d = { roll };
