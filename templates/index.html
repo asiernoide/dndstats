@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="{{ lang }}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="Tira 4d6, descarta el menor y genera los seis atributos de tu personaje de D&D." />
+    <meta name="description" content="{{ tr.meta.description }}" />
     <meta name="theme-color" content="#07060d" />
-    <title>Tirada de atributos | D&amp;D</title>
+    <title>{{ tr.meta.title }}</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='32,3 58,18 58,46 32,61 6,46 6,18' fill='%231c1338' stroke='%23e8c26a' stroke-width='4'/%3E%3Cpolygon points='32,14 47,40 17,40' fill='none' stroke='%23e8c26a' stroke-width='3'/%3E%3C/svg%3E"
@@ -1264,7 +1264,7 @@
       </g>
       <text>
         <textPath href="#ring-path">
-          QUE LOS DADOS DECIDAN TU DESTINO ✦ FUERZA ✦ DESTREZA ✦ CONSTITUCIÓN ✦ INTELIGENCIA ✦ SABIDURÍA ✦ CARISMA ✦
+          {{ tr.sigil }}
         </textPath>
       </text>
       <g class="inner" fill="none" stroke="#c4b5fd" stroke-width="1">
@@ -1287,21 +1287,21 @@
     {% set romanos = ["I", "II", "III", "IV", "V", "VI"] %}
     <main class="app">
       <header class="masthead">
-        <p class="eyebrow">4d6 · descarta el menor</p>
-        <h1 class="title">Tirada de atributos</h1>
-        <p class="lede">Seis veces lanzas los dados; seis veces responde el destino.</p>
+        <p class="eyebrow">{{ tr.header.eyebrow }}</p>
+        <h1 class="title">{{ tr.header.title }}</h1>
+        <p class="lede">{{ tr.header.lede }}</p>
       </header>
 
-      <section class="board" aria-label="Resultados de la tirada">
+      <section class="board" aria-label="{{ tr.board.label }}">
         {% for t in tiradas %}
         <article
           class="seal"
           data-tier="{{ 'high' if t.total >= 16 else ('low' if t.total <= 8 else 'mid') }}"
         >
-          <span class="seal-index">Tirada {{ romanos[loop.index0] }}</span>
+          <span class="seal-index">{{ tr.board.roll }} {{ romanos[loop.index0] }}</span>
           <div class="seal-core">
             <span class="value">{{ t.total }}</span>
-            <span class="mod" title="Modificador">{{ "%+d"|format(t.modificador) }}</span>
+            <span class="mod" title="{{ tr.board.modifier }}">{{ "%+d"|format(t.modificador) }}</span>
           </div>
           <div class="dice" data-dice="{{ t.dados|join(',') }}" data-dropped="{{ t.descartado }}"></div>
         </article>
@@ -1311,25 +1311,25 @@
       <div class="actions">
         <dl class="ledger">
           <div>
-            <dt>Total</dt>
+            <dt>{{ tr.ledger.total }}</dt>
             <dd id="sum-total">–</dd>
           </div>
           <div>
-            <dt>Modif.</dt>
+            <dt>{{ tr.ledger.mod }}</dt>
             <dd id="sum-mod">–</dd>
           </div>
           <div>
-            <dt>Veredicto</dt>
+            <dt>{{ tr.ledger.verdict }}</dt>
             <dd id="verdict" class="verdict">–</dd>
           </div>
         </dl>
 
-        <button id="info" class="info-btn" type="button" aria-haspopup="dialog" aria-controls="codex" title="¿Cómo funciona?">
+        <button id="info" class="info-btn" type="button" aria-haspopup="dialog" aria-controls="codex" title="{{ tr.actions.info }}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
             <path d="M9.2 9a3 3 0 1 1 4.1 2.8c-.8.3-1.3 1-1.3 1.9v.6" />
             <circle cx="12" cy="18" r="0.6" fill="currentColor" />
           </svg>
-          <span class="sr-only">Cómo funciona</span>
+          <span class="sr-only">{{ tr.actions.info_sr }}</span>
         </button>
 
         <button id="cast" class="cast" type="button">
@@ -1338,52 +1338,45 @@
             <polygon points="12,6.5 17,15 7,15" />
             <path d="M12 2v4.5M21 7l-4 8M3 7l4 8M12 22v-7M7 15l-4 2M17 15l4 2" />
           </svg>
-          <span>Tirar los dados</span>
+          <span>{{ tr.actions.cast }}</span>
         </button>
       </div>
 
       <footer class="colophon">
         <span>© 2026 Asier Gallego Roca</span>
         <span aria-hidden="true">·</span>
-        <a href="https://github.com/asiernoide/dndstats" target="_blank" rel="noopener">Ver repositorio</a>
+        <a href="https://github.com/asiernoide/dndstats" target="_blank" rel="noopener">{{ tr.footer.repo }}</a>
+        <span aria-hidden="true">·</span>
+        <a href="?lang={{ tr.footer.switch_lang }}" hreflang="{{ tr.footer.switch_lang }}" lang="{{ tr.footer.switch_lang }}">{{ tr.footer.switch }}</a>
       </footer>
     </main>
 
     <dialog id="codex" class="codex" aria-labelledby="codex-title">
       <header class="codex-head">
-        <p class="eyebrow" id="codex-title">Cómo funciona</p>
-        <button class="codex-close" type="button" aria-label="Cerrar">
+        <p class="eyebrow" id="codex-title">{{ tr.codex.title }}</p>
+        <button class="codex-close" type="button" aria-label="{{ tr.codex.close }}">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
       </header>
 
+      {% set c = tr.codex %}
+      {% set nsteps = 3 %}
       <div class="codex-body">
-        <section class="step active" aria-label="Paso 1 de 3">
-          <h2>¿Para qué sirve?</h2>
-          <p>
-            En D&amp;D cada personaje se define con <strong>seis características</strong>. Su puntuación,
-            normalmente <strong>de 3 a 18</strong>, marca en qué destaca y en qué flojea.
-            Esta página las genera al azar con el método clásico de dados.
-          </p>
+        <section class="step active" aria-label="{{ c.step_label | replace('{n}', 1) | replace('{total}', nsteps) }}">
+          <h2>{{ c.s1_title }}</h2>
+          <p>{{ c.s1_body | safe }}</p>
           <ul class="abilities">
-            <li><b>FUE</b><span>Fuerza: potencia física</span></li>
-            <li><b>DES</b><span>Destreza: agilidad y reflejos</span></li>
-            <li><b>CON</b><span>Constitución: aguante y salud</span></li>
-            <li><b>INT</b><span>Inteligencia: razonar y recordar</span></li>
-            <li><b>SAB</b><span>Sabiduría: percepción e intuición</span></li>
-            <li><b>CAR</b><span>Carisma: presencia y persuasión</span></li>
+            {% for abbr, desc in c.abilities %}
+            <li><b>{{ abbr }}</b><span>{{ desc }}</span></li>
+            {% endfor %}
           </ul>
         </section>
 
-        <section class="step step-2" aria-label="Paso 2 de 3">
-          <h2>Cómo se tira</h2>
-          <p>
-            Para cada característica se tiran <strong>cuatro dados de seis caras</strong> (4d6),
-            se <strong>descarta el más bajo</strong> y se <strong>suman los otros tres</strong>.
-            Se repite seis veces: una tirada por característica.
-          </p>
+        <section class="step step-2" aria-label="{{ c.step_label | replace('{n}', 2) | replace('{total}', nsteps) }}">
+          <h2>{{ c.s2_title }}</h2>
+          <p>{{ c.s2_body | safe }}</p>
           <div class="demo" aria-hidden="true">
             <div class="dice" id="demo-dice"></div>
             <div class="equation hidden" id="demo-eq">
@@ -1391,15 +1384,12 @@
               <div class="eq-extra"></div>
             </div>
           </div>
-          <p class="note">Por eso el resultado va de 3 a 18 y lo más habitual ronda el 12.</p>
+          <p class="note">{{ c.s2_note }}</p>
         </section>
 
-        <section class="step" aria-label="Paso 3 de 3">
-          <h2>Modificador y uso</h2>
-          <p>
-            Cada puntuación da un <strong>modificador</strong> que se suma a tus tiradas durante la partida:
-            réstale 10, divide entre 2 y redondea hacia abajo.
-          </p>
+        <section class="step" aria-label="{{ c.step_label | replace('{n}', 3) | replace('{total}', nsteps) }}">
+          <h2>{{ c.s3_title }}</h2>
+          <p>{{ c.s3_body | safe }}</p>
           <ul class="scale" id="mod-scale">
             <li data-min="3" data-max="3"><small>3</small><b>−4</b></li>
             <li data-min="4" data-max="5"><small>4–5</small><b>−3</b></li>
@@ -1411,35 +1401,31 @@
             <li data-min="16" data-max="17"><small>16–17</small><b>+3</b></li>
             <li data-min="18" data-max="18"><small>18</small><b>+4</b></li>
           </ul>
-          <p>
-            Después <strong>reparte las seis tiradas</strong> entre las características de tu hoja.
-            Pon la más alta en la principal de tu clase:
-          </p>
+          <p>{{ c.s3_assign | safe }}</p>
           <ul class="classes">
-            <li>Guerrero · <b>FUE</b></li>
-            <li>Pícaro · <b>DES</b></li>
-            <li>Mago · <b>INT</b></li>
-            <li>Clérigo · <b>SAB</b></li>
-            <li>Bardo · <b>CAR</b></li>
+            {% for name, abbr in c.classes %}
+            <li>{{ name }} · <b>{{ abbr }}</b></li>
+            {% endfor %}
           </ul>
-          <p class="note">El veredicto compara tu total con la media, que ronda los 73 puntos.</p>
+          <p class="note">{{ c.s3_note }}</p>
         </section>
       </div>
 
       <footer class="codex-nav">
-        <button class="codex-prev" type="button">Anterior</button>
-        <div class="dots" role="group" aria-label="Pasos">
-          <button type="button" aria-label="Paso 1" aria-current="step"></button>
-          <button type="button" aria-label="Paso 2"></button>
-          <button type="button" aria-label="Paso 3"></button>
+        <button class="codex-prev" type="button">{{ c.prev }}</button>
+        <div class="dots" role="group" aria-label="{{ c.dots_label }}">
+          {% for n in range(1, nsteps + 1) %}
+          <button type="button" aria-label="{{ c.dot_label | replace('{n}', n) }}"{% if n == 1 %} aria-current="step"{% endif %}></button>
+          {% endfor %}
         </div>
-        <button class="codex-next" type="button">Siguiente</button>
+        <button class="codex-next" type="button">{{ c.next }}</button>
       </footer>
     </dialog>
 
     <p id="announcer" class="sr-only" aria-live="polite"></p>
 
     <script id="initial-data" type="application/json">{{ tiradas | tojson }}</script>
+    <script id="i18n" type="application/json">{{ tr.js | tojson }}</script>
 
     <script>
       (() => {
@@ -1450,6 +1436,9 @@
         const verdict = document.getElementById("verdict");
         const announcer = document.getElementById("announcer");
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const I18N = JSON.parse(document.getElementById("i18n").textContent);
+        // Sustituye {clave} en una cadena traducida
+        const fmt = (str, vars) => str.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 
         // Disposición de los puntos de cada cara (celdas 1..9 de una rejilla 3x3)
         const PIPS = {
@@ -1472,12 +1461,12 @@
         };
 
         const RANKS = [
-          { min: 84, id: "legendaria", label: "Legendaria" },
-          { min: 78, id: "heroica", label: "Heroica" },
-          { min: 72, id: "solida", label: "Sólida" },
-          { min: 66, id: "modesta", label: "Modesta" },
-          { min: 0, id: "aciaga", label: "Aciaga" },
-        ];
+          { min: 84, id: "legendaria" },
+          { min: 78, id: "heroica" },
+          { min: 72, id: "solida" },
+          { min: 66, id: "modesta" },
+          { min: 0, id: "aciaga" },
+        ].map((r) => ({ ...r, label: I18N.ranks[r.id] }));
 
         const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         const fmtMod = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "+0");
@@ -1540,11 +1529,14 @@
           verdict.textContent = rank.label;
           verdict.dataset.rank = rank.id;
           verdict.style.setProperty("--len", rank.label.length);
-          verdict.title = "La media esperada ronda 73 puntos";
+          verdict.title = I18N.verdict_title;
 
-          announcer.textContent =
-            `Nueva tirada: ${tiradas.map((t) => t.total).join(", ")}. ` +
-            `Total ${total}, modificadores ${fmtMod(mods)}. Veredicto: ${rank.label}.`;
+          announcer.textContent = fmt(I18N.announce, {
+            rolls: tiradas.map((t) => t.total).join(", "),
+            total,
+            mods: fmtMod(mods),
+            verdict: rank.label,
+          });
         }
 
         function resetLedger() {
@@ -1582,8 +1574,13 @@
             seal.classList.add("revealed");
             seal.setAttribute(
               "aria-label",
-              `${seal.querySelector(".seal-index").textContent}: ${t.total}, modificador ${fmtMod(t.modificador)}. ` +
-                `Dados ${t.dados.join(", ")}; se descarta ${t.dados[t.descartado]}.`
+              fmt(I18N.seal_label, {
+                name: seal.querySelector(".seal-index").textContent,
+                total: t.total,
+                mod: fmtMod(t.modificador),
+                dice: t.dados.join(", "),
+                dropped: t.dados[t.descartado],
+              })
             );
           });
 
@@ -1602,9 +1599,9 @@
             await cast(data.tiradas);
           } catch (err) {
             console.error(err);
-            announcer.textContent = "No se pudo completar la tirada. Inténtalo de nuevo.";
-            verdict.textContent = "Error";
-            verdict.style.setProperty("--len", 5);
+            announcer.textContent = I18N.error;
+            verdict.textContent = I18N.error_short;
+            verdict.style.setProperty("--len", I18N.error_short.length);
             castBtn.disabled = false;
           }
         });
@@ -1656,7 +1653,7 @@
           });
           dots.forEach((d, k) => (k === current ? d.setAttribute("aria-current", "step") : d.removeAttribute("aria-current")));
           prevBtn.disabled = current === 0;
-          nextBtn.textContent = current === steps.length - 1 ? "Entendido" : "Siguiente";
+          nextBtn.textContent = current === steps.length - 1 ? I18N.done : I18N.next;
           if (current === DEMO_STEP) startDemo();
           else demoRun++; // detiene la demo
         }
@@ -1681,7 +1678,8 @@
           if (run !== demoRun) return;
           demoEq.querySelector(".eq-sum").innerHTML = `${kept.join(" + ")} = <span class="total">${total}</span>`;
           demoEq.querySelector(".eq-extra").innerHTML =
-            `<span class="drop">descartado: ${dados[descartado]}</span> · modificador ${fmtMod(Math.floor((total - 10) / 2))}`;
+            `<span class="drop">${fmt(I18N.demo_dropped, { value: dados[descartado] })}</span> · ` +
+            fmt(I18N.demo_mod, { mod: fmtMod(Math.floor((total - 10) / 2)) });
           demoEq.classList.remove("hidden");
           highlightScale(total);
         }

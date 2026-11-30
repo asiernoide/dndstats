@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "title": "Ability score roller | D&D",
+    "description": "Roll 4d6, drop the lowest and generate the six ability scores for your D&D character."
+  },
+  "sigil": "LET THE DICE DECIDE YOUR FATE ✦ STRENGTH ✦ DEXTERITY ✦ CONSTITUTION ✦ INTELLIGENCE ✦ WISDOM ✦ CHARISMA ✦",
+  "header": {
+    "eyebrow": "4d6 · drop the lowest",
+    "title": "Ability scores",
+    "lede": "Six times you cast the dice; six times fate replies."
+  },
+  "board": {
+    "label": "Roll results",
+    "roll": "Roll",
+    "modifier": "Modifier"
+  },
+  "ledger": {
+    "total": "Total",
+    "mod": "Mod.",
+    "verdict": "Verdict"
+  },
+  "actions": {
+    "info": "How does it work?",
+    "info_sr": "How it works",
+    "cast": "Roll the dice"
+  },
+  "footer": {
+    "repo": "View repository",
+    "switch": "Español",
+    "switch_lang": "es"
+  },
+  "codex": {
+    "title": "How it works",
+    "close": "Close",
+    "step_label": "Step {n} of {total}",
+    "dot_label": "Step {n}",
+    "dots_label": "Steps",
+    "prev": "Back",
+    "next": "Next",
+    "done": "Got it",
+    "s1_title": "What is it for?",
+    "s1_body": "In D&amp;D every character is defined by <strong>six ability scores</strong>. Each score, usually <strong>from 3 to 18</strong>, shows what they excel at and where they struggle. This page rolls them at random using the classic dice method.",
+    "abilities": [
+      ["STR", "Strength: physical power"],
+      ["DEX", "Dexterity: agility and reflexes"],
+      ["CON", "Constitution: stamina and health"],
+      ["INT", "Intelligence: reasoning and memory"],
+      ["WIS", "Wisdom: perception and insight"],
+      ["CHA", "Charisma: presence and persuasion"]
+    ],
+    "s2_title": "How to roll",
+    "s2_body": "For each ability you roll <strong>four six-sided dice</strong> (4d6), <strong>drop the lowest</strong> and <strong>add up the other three</strong>. Repeat six times: one roll per ability.",
+    "s2_note": "That is why the result ranges from 3 to 18, and the most common outcome is around 12.",
+    "s3_title": "Modifier and use",
+    "s3_body": "Each score gives a <strong>modifier</strong> that you add to your rolls during play: subtract 10, divide by 2 and round down.",
+    "s3_assign": "Then <strong>assign the six rolls</strong> to the abilities on your character sheet. Put the highest in your class's main ability:",
+    "classes": [
+      ["Fighter", "STR"],
+      ["Rogue", "DEX"],
+      ["Wizard", "INT"],
+      ["Cleric", "WIS"],
+      ["Bard", "CHA"]
+    ],
+    "s3_note": "The verdict compares your total with the average, which is around 73 points."
+  },
+  "js": {
+    "ranks": {
+      "legendaria": "Legendary",
+      "heroica": "Heroic",
+      "solida": "Solid",
+      "modesta": "Modest",
+      "aciaga": "Ill-fated"
+    },
+    "verdict_title": "The expected average is around 73 points",
+    "announce": "New roll: {rolls}. Total {total}, modifiers {mods}. Verdict: {verdict}.",
+    "seal_label": "{name}: {total}, modifier {mod}. Dice {dice}; {dropped} is dropped.",
+    "error": "The roll could not be completed. Please try again.",
+    "error_short": "Error",
+    "demo_dropped": "dropped: {value}",
+    "demo_mod": "modifier {mod}",
+    "next": "Next",
+    "done": "Got it"
+  }
+}
