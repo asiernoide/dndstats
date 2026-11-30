@@ -260,11 +260,8 @@
       /* El descartado se apaga oscureciendo sus colores: bajarle la opacidad aplanaría
          el 3D y lo convertiría en un cuadrado translúcido */
       .die-slot.dropped .face {
-        background: radial-gradient(circle, #1e1839 40%, #110e22 100%);
-      }
-
-      .die-slot.dropped .face.filler {
-        background: #110e22;
+        background: #1a1533;
+        border-color: rgba(232, 194, 106, 0.22);
       }
 
       .die-slot.dropped .pip {
@@ -311,10 +308,10 @@
         grid-template: repeat(3, 1fr) / repeat(3, 1fr);
         padding: 15%;
         border-radius: 20%;
-        /* Sin reborde: cada cara se oscurece hacia los bordes, como la luz en un canto
-           redondeado, y así las aristas se distinguen aunque todas sean del mismo color */
-        background: radial-gradient(circle, #352a6b 40%, #211942 100%);
+        background: #2e2358;
+        border: 1px solid rgba(232, 194, 106, 0.6);
         backface-visibility: hidden;
+        transition: background-color 0.45s ease, border-color 0.45s ease;
         --half: calc(var(--die) / 2);
       }
 
@@ -326,7 +323,6 @@
         padding: 0;
         border: 0;
         border-radius: 0;
-        background: #211942;
         --half: calc(var(--die) * 0.3);
       }
 
