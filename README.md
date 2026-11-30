@@ -19,7 +19,7 @@ Cada tirada se muestra con sus cuatro dados en 3D, el dado descartado tachado, l
 - **Resumen** con el total (sobre 108), la suma de modificadores y un veredicto: Legendaria, Heroica, Sólida, Modesta o Aciaga.
 - **Ayuda «Cómo funciona»** en tres pasos, con una demo animada del método y la tabla de modificadores.
 - **Diseño responsive y sin scroll** en escritorio, móvil vertical y móvil horizontal.
-- **Bilingüe (inglés y español):** la página se muestra en el idioma del navegador (cabecera `Accept-Language`). Si no es español, sale en inglés, que es el idioma por defecto. Se puede forzar con `?lang=en` o `?lang=es`, o con el enlace del pie.
+- **Bilingüe (inglés y español):** la página se muestra en el idioma del navegador (cabecera `Accept-Language`): se usa el primero de su lista de preferencias que sea inglés o español y, si no aparece ninguno, sale en inglés, que es el idioma por defecto. Se puede forzar con `?lang=en` o `?lang=es`, o con el enlace del pie.
 - **Accesible:** respeta `prefers-reduced-motion`, se maneja con teclado y anuncia los resultados a lectores de pantalla.
 
 ## Cómo se calculan las tiradas
