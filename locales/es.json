@@ -1,0 +1,84 @@
+{
+  "meta": {
+    "title": "Tirada de atributos | D&D",
+    "description": "Tira 4d6, descarta el menor y genera los seis atributos de tu personaje de D&D."
+  },
+  "sigil": "QUE LOS DADOS DECIDAN TU DESTINO ✦ FUERZA ✦ DESTREZA ✦ CONSTITUCIÓN ✦ INTELIGENCIA ✦ SABIDURÍA ✦ CARISMA ✦",
+  "header": {
+    "eyebrow": "4d6 · descarta el menor",
+    "title": "Tirada de atributos",
+    "lede": "Seis veces lanzas los dados; seis veces responde el destino."
+  },
+  "board": {
+    "label": "Resultados de la tirada",
+    "roll": "Tirada",
+    "modifier": "Modificador"
+  },
+  "ledger": {
+    "total": "Total",
+    "mod": "Modif.",
+    "verdict": "Veredicto"
+  },
+  "actions": {
+    "info": "¿Cómo funciona?",
+    "info_sr": "Cómo funciona",
+    "cast": "Tirar los dados"
+  },
+  "footer": {
+    "repo": "Ver repositorio",
+    "switch": "English",
+    "switch_lang": "en"
+  },
+  "codex": {
+    "title": "Cómo funciona",
+    "close": "Cerrar",
+    "step_label": "Paso {n} de {total}",
+    "dot_label": "Paso {n}",
+    "dots_label": "Pasos",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "done": "Entendido",
+    "s1_title": "¿Para qué sirve?",
+    "s1_body": "En D&amp;D cada personaje se define con <strong>seis características</strong>. Su puntuación, normalmente <strong>de 3 a 18</strong>, marca en qué destaca y en qué flojea. Esta página las genera al azar con el método clásico de dados.",
+    "abilities": [
+      ["FUE", "Fuerza: potencia física"],
+      ["DES", "Destreza: agilidad y reflejos"],
+      ["CON", "Constitución: aguante y salud"],
+      ["INT", "Inteligencia: razonar y recordar"],
+      ["SAB", "Sabiduría: percepción e intuición"],
+      ["CAR", "Carisma: presencia y persuasión"]
+    ],
+    "s2_title": "Cómo se tira",
+    "s2_body": "Para cada característica se tiran <strong>cuatro dados de seis caras</strong> (4d6), se <strong>descarta el más bajo</strong> y se <strong>suman los otros tres</strong>. Se repite seis veces: una tirada por característica.",
+    "s2_note": "Por eso el resultado va de 3 a 18 y lo más habitual ronda el 12.",
+    "s3_title": "Modificador y uso",
+    "s3_body": "Cada puntuación da un <strong>modificador</strong> que se suma a tus tiradas durante la partida: réstale 10, divide entre 2 y redondea hacia abajo.",
+    "s3_assign": "Después <strong>reparte las seis tiradas</strong> entre las características de tu hoja. Pon la más alta en la principal de tu clase:",
+    "classes": [
+      ["Guerrero", "FUE"],
+      ["Pícaro", "DES"],
+      ["Mago", "INT"],
+      ["Clérigo", "SAB"],
+      ["Bardo", "CAR"]
+    ],
+    "s3_note": "El veredicto compara tu total con la media, que ronda los 73 puntos."
+  },
+  "js": {
+    "ranks": {
+      "legendaria": "Legendaria",
+      "heroica": "Heroica",
+      "solida": "Sólida",
+      "modesta": "Modesta",
+      "aciaga": "Aciaga"
+    },
+    "verdict_title": "La media esperada ronda 73 puntos",
+    "announce": "Nueva tirada: {rolls}. Total {total}, modificadores {mods}. Veredicto: {verdict}.",
+    "seal_label": "{name}: {total}, modificador {mod}. Dados {dice}; se descarta {dropped}.",
+    "error": "No se pudo completar la tirada. Inténtalo de nuevo.",
+    "error_short": "Error",
+    "demo_dropped": "descartado: {value}",
+    "demo_mod": "modificador {mod}",
+    "next": "Siguiente",
+    "done": "Entendido"
+  }
+}

@@ -19,6 +19,7 @@ Cada tirada se muestra con sus cuatro dados en 3D, el dado descartado tachado, l
 - **Resumen** con el total (sobre 108), la suma de modificadores y un veredicto: Legendaria, Heroica, Sólida, Modesta o Aciaga.
 - **Ayuda «Cómo funciona»** en tres pasos, con una demo animada del método y la tabla de modificadores.
 - **Diseño responsive y sin scroll** en escritorio, móvil vertical y móvil horizontal.
+- **Bilingüe (inglés y español):** la página se muestra en el idioma del navegador (cabecera `Accept-Language`). Si no es español, sale en inglés, que es el idioma por defecto. Se puede forzar con `?lang=en` o `?lang=es`, o con el enlace del pie.
 - **Accesible:** respeta `prefers-reduced-motion`, se maneja con teclado y anuncia los resultados a lectores de pantalla.
 
 ## Cómo se calculan las tiradas
@@ -66,7 +67,7 @@ El proyecto de Vercel está vinculado a este repositorio de GitHub. Cada commit 
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| `GET` | `/` | Página web con una tirada inicial ya calculada. |
+| `GET` | `/` | Página web con una tirada inicial ya calculada. Acepta `?lang=en` o `?lang=es` para forzar el idioma. |
 | `GET` | `/roll` | Nueva tirada en formato JSON. |
 
 Ejemplo de respuesta de `/roll`:
@@ -93,7 +94,10 @@ Ejemplo de respuesta de `/roll`:
 ```text
 dndstats/
 ├── api/
-│   └── main.py          # Aplicación FastAPI y lógica de las tiradas
+│   └── main.py          # Aplicación FastAPI, lógica de las tiradas y elección de idioma
+├── locales/
+│   ├── en.json          # Textos en inglés (idioma por defecto)
+│   └── es.json          # Textos en español
 ├── templates/
 │   └── index.html       # Interfaz (HTML, CSS y JS)
 └── requirements.txt
