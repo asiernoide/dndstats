@@ -1,6 +1,6 @@
-<img src="assets/icon.svg" width="96" alt="Logo de DnD Stats">
+<img src="assets/icon.svg" width="96" alt="Logo de Tirada de atributos">
 
-# DnD Stats
+# Tirada de atributos · D&D
 
 [![Demo en Vercel](https://img.shields.io/badge/demo-dndstats.vercel.app-000000?logo=vercel&logoColor=white)](https://dndstats.vercel.app)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)

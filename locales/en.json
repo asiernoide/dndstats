@@ -1,12 +1,12 @@
 {
   "meta": {
-    "title": "DnD Stats · D&D ability score roller",
+    "title": "Ability score roller · D&D",
     "description": "Roll 4d6, drop the lowest and generate the six ability scores for your D&D character."
   },
   "sigil": "LET THE DICE DECIDE YOUR FATE ✦ STRENGTH ✦ DEXTERITY ✦ CONSTITUTION ✦ INTELLIGENCE ✦ WISDOM ✦ CHARISMA ✦",
   "header": {
     "eyebrow": "4d6 · drop the lowest",
-    "title": "DnD Stats",
+    "title": "Ability scores",
     "lede": "Six times you cast the dice; six times fate replies."
   },
   "board": {
