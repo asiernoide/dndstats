@@ -307,7 +307,7 @@
         display: grid;
         grid-template: repeat(3, 1fr) / repeat(3, 1fr);
         padding: 15%;
-        border-radius: 20%;
+        border-radius: 14%;
         background: #2e2358;
         border: 1px solid rgba(232, 194, 106, 0.6);
         backface-visibility: hidden;
@@ -315,14 +315,17 @@
         --z: calc(var(--die) / 2);
       }
 
-      /* Relleno de las esquinas: un segundo cubo del mismo color, justo por debajo de las
-         caras y casi sin redondear, que tapa los huecos que dejan las caras redondeadas en
-         los vértices. Así el dado se ve macizo. */
+      /* Relleno de las esquinas: un cubo interior del mismo color que tapa los huecos que
+         dejan las caras redondeadas en los vértices. Su tamaño está calculado para que su
+         vértice quede justo dentro de la esquina redondeada (radio r de las caras = 14 %
+         del dado; lado del núcleo = 1 − 2·r·(1 − 1/√3) ≈ 88 %). Si fuera mayor, su punta
+         asomaría por fuera del contorno; si fuera menor, se volvería a ver hueco. */
       .face.core {
+        inset: 6%;
         padding: 0;
         border: 0;
-        border-radius: 4%;
-        --z: calc(var(--die) / 2 - 0.5px);
+        border-radius: 0;
+        --z: calc(var(--die) * 0.44);
       }
 
       .face[data-f="1"] { transform: translateZ(var(--z)); }
