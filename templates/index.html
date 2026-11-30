@@ -132,6 +132,11 @@
         display: grid;
         grid-template-rows: auto minmax(0, 1fr) auto auto;
         gap: var(--gap);
+        /* En móvil el botón ocupa todo el ancho y su halo (escalado al 118 %) se sale
+           por los lados. Ese desbordamiento hace que el navegador ensanche el viewport,
+           lo que reajusta el ancho de todo, incluido el diálogo de ayuda: se ve como un
+           salto y aparecen las barras de scroll. Recortamos solo en horizontal. */
+        overflow-x: clip;
       }
 
       /* ---------- Cabecera ---------- */
